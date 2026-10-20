@@ -3,6 +3,10 @@ import { useState, type FormEvent } from "react";
 import { GROK_PROVIDERS, authClient, authEnabled, signIn } from "@/lib/auth/client";
 import { Alert, Field, PageHeader } from "@/components/ui";
 
+// Google/X federate through the Grok broker, which only accepts Grok-hosted
+// callbacks. Set VITE_SOCIAL_LOGIN=false when self-hosting (e.g. on Vercel).
+const socialLogin = import.meta.env.VITE_SOCIAL_LOGIN !== "false";
+
 export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
@@ -46,22 +50,24 @@ function LoginPage() {
     <div className="mx-auto grid w-full max-w-lg gap-6">
       <PageHeader
         title={mode === "in" ? "Нэвтрэх" : "Бүртгүүлэх"}
-        lede="Google, X эсвэл и-мэйл. Утасны дугаараар нэвтрэхгүй. Нэвтэрсний дараа удам холбох хүсэлтээ илгээнэ."
+        lede={`${socialLogin ? "Google, X эсвэл и-мэйл." : "И-мэйл, нууц үгээр."} Утасны дугаараар нэвтрэхгүй. Нэвтэрсний дараа удам холбох хүсэлтээ илгээнэ.`}
       />
       {authEnabled ? (
         <>
-          <div className="grid gap-3">
-            {GROK_PROVIDERS.map((provider) => (
-              <button
-                key={provider.providerId}
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => signIn(provider.providerId, { callbackURL: "/" })}
-              >
-                {provider.label}-ээр үргэлжлүүлэх
-              </button>
-            ))}
-          </div>
+          {socialLogin ? (
+            <div className="grid gap-3">
+              {GROK_PROVIDERS.map((provider) => (
+                <button
+                  key={provider.providerId}
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => signIn(provider.providerId, { callbackURL: "/" })}
+                >
+                  {provider.label}-ээр үргэлжлүүлэх
+                </button>
+              ))}
+            </div>
+          ) : null}
           <form onSubmit={submit} className="grid gap-4">
             {mode === "up" ? (
               <Field label="Нэр">
