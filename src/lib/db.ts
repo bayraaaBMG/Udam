@@ -18,6 +18,14 @@ const databaseUrl =
  */
 export const dbSource: DbSource = databaseUrl ? "neon" : "pglite";
 
+// PGLite's WASM data files are not bundled into the Vercel function, so a
+// Vercel deploy without DATABASE_URL must fail with a readable message instead
+// of `ENOENT … pglite.data`.
+const missingDeployedDb =
+  !databaseUrl && typeof process !== "undefined" && Boolean(process.env.VERCEL);
+const MISSING_DB_MESSAGE =
+  "Өгөгдлийн сан холбогдоогүй байна: Vercel → Storage → Neon холбож DATABASE_URL нэмээд Redeploy хийнэ үү.";
+
 /**
  * Minimal shared SQL surface, satisfied by both Neon and PGLite. Both the
  * tagged-template and `.query()` forms resolve to an array of row objects:
@@ -176,6 +184,7 @@ async function createSql(): Promise<Sql> {
         "or a server route loader, never from client code.",
     );
   }
+  if (missingDeployedDb) throw new Error(MISSING_DB_MESSAGE);
   return dbSource === "neon" ? createNeonSql() : createPgliteSql();
 }
 
@@ -221,6 +230,11 @@ export async function getPglite(): Promise<import("@electric-sql/pglite").PGlite
  */
 export function ensureDbReady(): Promise<void> {
   if (dbSource !== "pglite") return Promise.resolve();
+  // Callers fire this without awaiting; queries surface the error per request.
+  if (missingDeployedDb) {
+    console.error(`[db] ${MISSING_DB_MESSAGE}`);
+    return Promise.resolve();
+  }
   return getSql().then(() => undefined);
 }
 
