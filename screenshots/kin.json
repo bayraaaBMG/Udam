@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/kin?ego=22&other=16",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Хуурч — овгийн цахим сан",
+      "hasCanvas": false,
+      "bodyTextLen": 2789,
+      "bodyTextHash": "79fcce3655b00810202eb542f0c15a3bd330fccea273c81533f9265921293816",
+      "bodyTextPrefix": "Хуурч Нүүр Ургийн мод Хамаарал Түүх Мэдээ Хуанли Цомог Гишүүд Хэ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/kin.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Хуурч — овгийн цахим сан",
+      "hasCanvas": false,
+      "bodyTextLen": 2789,
+      "bodyTextHash": "79fcce3655b00810202eb542f0c15a3bd330fccea273c81533f9265921293816",
+      "bodyTextPrefix": "Хуурч Нүүр Ургийн мод Хамаарал Түүх Мэдээ Хуанли Цомог Гишүүд Хэ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/kin-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/kin.json"
+}

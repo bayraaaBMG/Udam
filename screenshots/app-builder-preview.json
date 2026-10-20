@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Хуурч — овгийн цахим сан",
+      "hasCanvas": false,
+      "bodyTextLen": 1105,
+      "bodyTextHash": "59cf65e6ba78fe7c097df11a1960b83cf800fdad6dabfec037344be39507ad44",
+      "bodyTextPrefix": "Хуурч Нүүр Ургийн мод Хамаарал Түүх Мэдээ Хуанли Цомог Гишүүд Ху",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Хуурч — овгийн цахим сан",
+      "hasCanvas": false,
+      "bodyTextLen": 1113,
+      "bodyTextHash": "cfc7339ffb58cb3f5139fe19698aad1a0817d620fa2df530e13019880ff6bc05",
+      "bodyTextPrefix": "Хуурч Нэвтрэх Нүүр Ургийн мод Хамаарал Түүх Мэдээ Хуанли Цомог Г",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

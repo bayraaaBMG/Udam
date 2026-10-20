@@ -1,0 +1,11 @@
+node_modules/
+.node_modules.lock
+.vercel/
+.output/
+dist/
+.tanstack/
+.grok/preview.log
+.grok/status
+.env
+.env.*
+*.log
