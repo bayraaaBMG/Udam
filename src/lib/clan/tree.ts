@@ -1,12 +1,14 @@
 import type { PublicPerson } from "./types";
 
-const CARD_H = 132;
-const SINGLE_W = 210;
-const COUPLE_W = 400;
-const GAP = 20;
-const GEN_GAP = 76;
+export const CARD_H = 64;
+export const CARD_W = 176;
+export const SPOUSE_GAP = 28;
+const SINGLE_W = CARD_W;
+const COUPLE_W = CARD_W * 2 + SPOUSE_GAP;
+const GAP = 24;
+const GEN_GAP = 64;
 const ROOT_GAP = 48;
-const PAD = 28;
+const PAD = 32;
 
 export type TreeNode = {
   personId: number;
@@ -150,4 +152,32 @@ export function linkPath(link: TreeLink) {
   const maxX = Math.max(link.parentX, ...link.childCenters);
   const drops = link.childCenters.map((x) => `M ${x} ${link.railY} V ${link.childTop}`).join(" ");
   return `M ${link.parentX} ${link.parentBottom} V ${link.railY} M ${minX} ${link.railY} H ${maxX} ${drops}`;
+}
+
+/** A person, their spouse and every descendant (with spouses) — one family branch. */
+export function branchOf(rootId: number, people: PublicPerson[]) {
+  const byId = new Map(people.map((person) => [person.id, person]));
+  const keep = new Set<number>();
+  const queue = [rootId];
+  while (queue.length) {
+    const id = queue.shift() as number;
+    if (keep.has(id)) continue;
+    const person = byId.get(id);
+    if (!person) continue;
+    keep.add(id);
+    if (person.spouseId != null && byId.has(person.spouseId)) keep.add(person.spouseId);
+    for (const child of people) {
+      if (child.fatherId === id || child.motherId === id || (person.spouseId != null && (child.fatherId === person.spouseId || child.motherId === person.spouseId))) {
+        queue.push(child.id);
+      }
+    }
+  }
+  // Branch roots must not drag in their own parents, so cut links that leave the branch.
+  return people
+    .filter((person) => keep.has(person.id))
+    .map((person) => ({
+      ...person,
+      fatherId: person.fatherId != null && keep.has(person.fatherId) ? person.fatherId : null,
+      motherId: person.motherId != null && keep.has(person.motherId) ? person.motherId : null,
+    }));
 }

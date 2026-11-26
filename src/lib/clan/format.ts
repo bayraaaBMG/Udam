@@ -63,3 +63,22 @@ export const ROLE_LABEL = {
   rejected: "Татгалзсан",
 } as const;
 
+
+export const CLAN_NAME = "Хуурч овог";
+
+const MONTH_NAMES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+const WEEKDAY_NAMES = ["Ням", "Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба"];
+
+/** "2026 оны 10 сарын 28 · Лхагва гараг" */
+export function longMnDate(iso: string) {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return `${y} оны ${MONTH_NAMES[m - 1]} сарын ${d} · ${WEEKDAY_NAMES[weekday]} гараг`;
+}
+
+/** Day + "11 сар" for compact date badges. */
+export function dayBadge(iso: string) {
+  const [, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return { day: String(d).padStart(2, "0"), month: `${m} сар` };
+}
+export const CLAN_GENITIVE = "Хуурч овгийн";

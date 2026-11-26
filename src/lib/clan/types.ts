@@ -105,3 +105,92 @@ export type PersonInput = {
   motherId: number | null;
   spouseId: number | null;
 };
+
+export type MemoryKind = "photo" | "video" | "audio" | "text" | "document";
+export type Visibility = "family" | "private" | "selected";
+export type AiStatus = "off" | "requested" | "allowed";
+export type AccessArea = "memories" | "documents" | "health";
+export type Audience = "family" | "selected" | "owner";
+export type Consent = "owner_edits" | "per_item" | "separate";
+
+export type MemoryMedia = {
+  url: string;
+  contentType: string;
+  name: string | null;
+  sizeBytes: number;
+  durationSec: number | null;
+};
+
+export type MemorySummary = {
+  id: number;
+  kind: MemoryKind;
+  title: string;
+  excerpt: string | null;
+  happenedOn: string | null;
+  happenedYear: number | null;
+  place: string | null;
+  album: string | null;
+  visibility: Visibility;
+  authorName: string | null;
+  mine: boolean;
+  saved: boolean;
+  createdAt: string;
+  peopleIds: number[];
+  cover: MemoryMedia | null;
+  media: MemoryMedia[];
+  promptId: number | null;
+};
+
+export type MemoryDetail = MemorySummary & {
+  body: string | null;
+  transcript: string | null;
+  aiStatus: AiStatus;
+  aiRequestedByName: string | null;
+  aiRequestedByMe: boolean;
+  viewerIds: number[];
+  canEdit: boolean;
+};
+
+export type Prompt = { id: number; question: string; answers: number; answerPeopleIds: number[] };
+
+export type Library = {
+  allowed: boolean;
+  memories: MemorySummary[];
+  prompt: Prompt | null;
+  storageBytes: number;
+  uploadsEnabled: boolean;
+};
+
+export type MemoryInput = {
+  id: number | null;
+  kind: MemoryKind;
+  title: string;
+  body: string;
+  transcript: string;
+  happenedOn: string;
+  place: string;
+  album: string;
+  visibility: Visibility;
+  aiAllowed: boolean;
+  peopleIds: number[];
+  viewerIds: number[];
+  promptId: number | null;
+  media: MemoryMedia[];
+};
+
+export type Stewardship = {
+  custodianId: number | null;
+  successorId: number | null;
+  successorConfirmedAt: string | null;
+  planNote: string | null;
+  updatedAt: string;
+};
+
+export type AccessRule = { area: AccessArea; audience: Audience; consent: Consent };
+
+export type Governance = {
+  stewardship: Stewardship;
+  rules: AccessRule[];
+  memberCount: number;
+  linked: { personId: number; status: Role }[];
+};

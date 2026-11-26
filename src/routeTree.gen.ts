@@ -12,18 +12,23 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as DocumentsRouteImport } from './routes/documents'
 import { Route as GalleryRouteImport } from './routes/gallery'
-import { Route as HeritageRouteImport } from './routes/heritage'
+import { Route as HealthRouteImport } from './routes/health'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as KinRouteImport } from './routes/kin'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MembersRouteImport } from './routes/members'
-import { Route as NewsRouteImport } from './routes/news'
+import { Route as StorageRouteImport } from './routes/storage'
 import { Route as TreeRouteImport } from './routes/tree'
-import { Route as HeritageStoryIdRouteImport } from './routes/heritage.$storyId'
-import { Route as NewsPostIdRouteImport } from './routes/news.$postId'
+import { Route as WisdomRouteImport } from './routes/wisdom'
+import { Route as ApiUploadRouteImport } from './routes/api/upload'
+import { Route as MemoriesIndexRouteImport } from './routes/memories.index'
+import { Route as MemoriesMemoryIdRouteImport } from './routes/memories.$memoryId'
+import { Route as MemoriesNewRouteImport } from './routes/memories.new'
 import { Route as PeoplePersonIdRouteImport } from './routes/people.$personId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as MemoriesMemoryIdEditRouteImport } from './routes/memories.$memoryId_.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,14 +45,19 @@ const CalendarRoute = CalendarRouteImport.update({
   path: '/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocumentsRoute = DocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GalleryRoute = GalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HeritageRoute = HeritageRouteImport.update({
-  id: '/heritage',
-  path: '/heritage',
+const HealthRoute = HealthRouteImport.update({
+  id: '/health',
+  path: '/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -70,9 +80,9 @@ const MembersRoute = MembersRouteImport.update({
   path: '/members',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NewsRoute = NewsRouteImport.update({
-  id: '/news',
-  path: '/news',
+const StorageRoute = StorageRouteImport.update({
+  id: '/storage',
+  path: '/storage',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TreeRoute = TreeRouteImport.update({
@@ -80,15 +90,30 @@ const TreeRoute = TreeRouteImport.update({
   path: '/tree',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HeritageStoryIdRoute = HeritageStoryIdRouteImport.update({
-  id: '/$storyId',
-  path: '/$storyId',
-  getParentRoute: () => HeritageRoute,
+const WisdomRoute = WisdomRouteImport.update({
+  id: '/wisdom',
+  path: '/wisdom',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const NewsPostIdRoute = NewsPostIdRouteImport.update({
-  id: '/$postId',
-  path: '/$postId',
-  getParentRoute: () => NewsRoute,
+const ApiUploadRoute = ApiUploadRouteImport.update({
+  id: '/api/upload',
+  path: '/api/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MemoriesIndexRoute = MemoriesIndexRouteImport.update({
+  id: '/memories/',
+  path: '/memories/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MemoriesMemoryIdRoute = MemoriesMemoryIdRouteImport.update({
+  id: '/memories/$memoryId',
+  path: '/memories/$memoryId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MemoriesNewRoute = MemoriesNewRouteImport.update({
+  id: '/memories/new',
+  path: '/memories/new',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PeoplePersonIdRoute = PeoplePersonIdRouteImport.update({
   id: '/people/$personId',
@@ -100,58 +125,78 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MemoriesMemoryIdEditRoute = MemoriesMemoryIdEditRouteImport.update({
+  id: '/memories/$memoryId_/edit',
+  path: '/memories/$memoryId/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/calendar': typeof CalendarRoute
+  '/documents': typeof DocumentsRoute
   '/gallery': typeof GalleryRoute
-  '/heritage': typeof HeritageRouteWithChildren
+  '/health': typeof HealthRoute
   '/join': typeof JoinRoute
   '/kin': typeof KinRoute
   '/login': typeof LoginRoute
   '/members': typeof MembersRoute
-  '/news': typeof NewsRouteWithChildren
+  '/storage': typeof StorageRoute
   '/tree': typeof TreeRoute
-  '/heritage/$storyId': typeof HeritageStoryIdRoute
-  '/news/$postId': typeof NewsPostIdRoute
+  '/wisdom': typeof WisdomRoute
+  '/api/upload': typeof ApiUploadRoute
+  '/memories/$memoryId': typeof MemoriesMemoryIdRoute
+  '/memories/new': typeof MemoriesNewRoute
   '/people/$personId': typeof PeoplePersonIdRoute
+  '/memories/': typeof MemoriesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/memories/$memoryId/edit': typeof MemoriesMemoryIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/calendar': typeof CalendarRoute
+  '/documents': typeof DocumentsRoute
   '/gallery': typeof GalleryRoute
-  '/heritage': typeof HeritageRouteWithChildren
+  '/health': typeof HealthRoute
   '/join': typeof JoinRoute
   '/kin': typeof KinRoute
   '/login': typeof LoginRoute
   '/members': typeof MembersRoute
-  '/news': typeof NewsRouteWithChildren
+  '/storage': typeof StorageRoute
   '/tree': typeof TreeRoute
-  '/heritage/$storyId': typeof HeritageStoryIdRoute
-  '/news/$postId': typeof NewsPostIdRoute
+  '/wisdom': typeof WisdomRoute
+  '/api/upload': typeof ApiUploadRoute
+  '/memories/$memoryId': typeof MemoriesMemoryIdRoute
+  '/memories/new': typeof MemoriesNewRoute
   '/people/$personId': typeof PeoplePersonIdRoute
+  '/memories': typeof MemoriesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/memories/$memoryId/edit': typeof MemoriesMemoryIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/calendar': typeof CalendarRoute
+  '/documents': typeof DocumentsRoute
   '/gallery': typeof GalleryRoute
-  '/heritage': typeof HeritageRouteWithChildren
+  '/health': typeof HealthRoute
   '/join': typeof JoinRoute
   '/kin': typeof KinRoute
   '/login': typeof LoginRoute
   '/members': typeof MembersRoute
-  '/news': typeof NewsRouteWithChildren
+  '/storage': typeof StorageRoute
   '/tree': typeof TreeRoute
-  '/heritage/$storyId': typeof HeritageStoryIdRoute
-  '/news/$postId': typeof NewsPostIdRoute
+  '/wisdom': typeof WisdomRoute
+  '/api/upload': typeof ApiUploadRoute
+  '/memories/$memoryId': typeof MemoriesMemoryIdRoute
+  '/memories/new': typeof MemoriesNewRoute
   '/people/$personId': typeof PeoplePersonIdRoute
+  '/memories/': typeof MemoriesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/memories/$memoryId_/edit': typeof MemoriesMemoryIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -159,68 +204,90 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/calendar'
+    | '/documents'
     | '/gallery'
-    | '/heritage'
+    | '/health'
     | '/join'
     | '/kin'
     | '/login'
     | '/members'
-    | '/news'
+    | '/storage'
     | '/tree'
-    | '/heritage/$storyId'
-    | '/news/$postId'
+    | '/wisdom'
+    | '/api/upload'
+    | '/memories/$memoryId'
+    | '/memories/new'
     | '/people/$personId'
+    | '/memories/'
     | '/api/auth/$'
+    | '/memories/$memoryId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/calendar'
+    | '/documents'
     | '/gallery'
-    | '/heritage'
+    | '/health'
     | '/join'
     | '/kin'
     | '/login'
     | '/members'
-    | '/news'
+    | '/storage'
     | '/tree'
-    | '/heritage/$storyId'
-    | '/news/$postId'
+    | '/wisdom'
+    | '/api/upload'
+    | '/memories/$memoryId'
+    | '/memories/new'
     | '/people/$personId'
+    | '/memories'
     | '/api/auth/$'
+    | '/memories/$memoryId/edit'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/calendar'
+    | '/documents'
     | '/gallery'
-    | '/heritage'
+    | '/health'
     | '/join'
     | '/kin'
     | '/login'
     | '/members'
-    | '/news'
+    | '/storage'
     | '/tree'
-    | '/heritage/$storyId'
-    | '/news/$postId'
+    | '/wisdom'
+    | '/api/upload'
+    | '/memories/$memoryId'
+    | '/memories/new'
     | '/people/$personId'
+    | '/memories/'
     | '/api/auth/$'
+    | '/memories/$memoryId_/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   CalendarRoute: typeof CalendarRoute
+  DocumentsRoute: typeof DocumentsRoute
   GalleryRoute: typeof GalleryRoute
-  HeritageRoute: typeof HeritageRouteWithChildren
+  HealthRoute: typeof HealthRoute
   JoinRoute: typeof JoinRoute
   KinRoute: typeof KinRoute
   LoginRoute: typeof LoginRoute
   MembersRoute: typeof MembersRoute
-  NewsRoute: typeof NewsRouteWithChildren
+  StorageRoute: typeof StorageRoute
   TreeRoute: typeof TreeRoute
+  WisdomRoute: typeof WisdomRoute
+  ApiUploadRoute: typeof ApiUploadRoute
+  MemoriesMemoryIdRoute: typeof MemoriesMemoryIdRoute
+  MemoriesNewRoute: typeof MemoriesNewRoute
   PeoplePersonIdRoute: typeof PeoplePersonIdRoute
+  MemoriesIndexRoute: typeof MemoriesIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  MemoriesMemoryIdEditRoute: typeof MemoriesMemoryIdEditRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -246,6 +313,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/documents': {
+      id: '/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof DocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gallery': {
       id: '/gallery'
       path: '/gallery'
@@ -253,11 +327,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GalleryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/heritage': {
-      id: '/heritage'
-      path: '/heritage'
-      fullPath: '/heritage'
-      preLoaderRoute: typeof HeritageRouteImport
+    '/health': {
+      id: '/health'
+      path: '/health'
+      fullPath: '/health'
+      preLoaderRoute: typeof HealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join': {
@@ -288,11 +362,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/news': {
-      id: '/news'
-      path: '/news'
-      fullPath: '/news'
-      preLoaderRoute: typeof NewsRouteImport
+    '/storage': {
+      id: '/storage'
+      path: '/storage'
+      fullPath: '/storage'
+      preLoaderRoute: typeof StorageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tree': {
@@ -302,19 +376,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TreeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/heritage/$storyId': {
-      id: '/heritage/$storyId'
-      path: '/$storyId'
-      fullPath: '/heritage/$storyId'
-      preLoaderRoute: typeof HeritageStoryIdRouteImport
-      parentRoute: typeof HeritageRoute
+    '/wisdom': {
+      id: '/wisdom'
+      path: '/wisdom'
+      fullPath: '/wisdom'
+      preLoaderRoute: typeof WisdomRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/news/$postId': {
-      id: '/news/$postId'
-      path: '/$postId'
-      fullPath: '/news/$postId'
-      preLoaderRoute: typeof NewsPostIdRouteImport
-      parentRoute: typeof NewsRoute
+    '/api/upload': {
+      id: '/api/upload'
+      path: '/api/upload'
+      fullPath: '/api/upload'
+      preLoaderRoute: typeof ApiUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/memories/': {
+      id: '/memories/'
+      path: '/memories'
+      fullPath: '/memories/'
+      preLoaderRoute: typeof MemoriesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/memories/$memoryId': {
+      id: '/memories/$memoryId'
+      path: '/memories/$memoryId'
+      fullPath: '/memories/$memoryId'
+      preLoaderRoute: typeof MemoriesMemoryIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/memories/new': {
+      id: '/memories/new'
+      path: '/memories/new'
+      fullPath: '/memories/new'
+      preLoaderRoute: typeof MemoriesNewRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/people/$personId': {
       id: '/people/$personId'
@@ -330,45 +425,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/memories/$memoryId_/edit': {
+      id: '/memories/$memoryId_/edit'
+      path: '/memories/$memoryId/edit'
+      fullPath: '/memories/$memoryId/edit'
+      preLoaderRoute: typeof MemoriesMemoryIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
-
-interface HeritageRouteChildren {
-  HeritageStoryIdRoute: typeof HeritageStoryIdRoute
-}
-
-const HeritageRouteChildren: HeritageRouteChildren = {
-  HeritageStoryIdRoute: HeritageStoryIdRoute,
-}
-
-const HeritageRouteWithChildren = HeritageRoute._addFileChildren(
-  HeritageRouteChildren,
-)
-
-interface NewsRouteChildren {
-  NewsPostIdRoute: typeof NewsPostIdRoute
-}
-
-const NewsRouteChildren: NewsRouteChildren = {
-  NewsPostIdRoute: NewsPostIdRoute,
-}
-
-const NewsRouteWithChildren = NewsRoute._addFileChildren(NewsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   CalendarRoute: CalendarRoute,
+  DocumentsRoute: DocumentsRoute,
   GalleryRoute: GalleryRoute,
-  HeritageRoute: HeritageRouteWithChildren,
+  HealthRoute: HealthRoute,
   JoinRoute: JoinRoute,
   KinRoute: KinRoute,
   LoginRoute: LoginRoute,
   MembersRoute: MembersRoute,
-  NewsRoute: NewsRouteWithChildren,
+  StorageRoute: StorageRoute,
   TreeRoute: TreeRoute,
+  WisdomRoute: WisdomRoute,
+  ApiUploadRoute: ApiUploadRoute,
+  MemoriesMemoryIdRoute: MemoriesMemoryIdRoute,
+  MemoriesNewRoute: MemoriesNewRoute,
   PeoplePersonIdRoute: PeoplePersonIdRoute,
+  MemoriesIndexRoute: MemoriesIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  MemoriesMemoryIdEditRoute: MemoriesMemoryIdEditRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

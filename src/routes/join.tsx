@@ -4,7 +4,7 @@ import { SignInGate } from "@/lib/auth/gates";
 import { requestJoin, getPortal } from "@/lib/clan/api";
 import { errorText, fullName, ROLE_LABEL } from "@/lib/clan/format";
 import { useClan } from "@/components/shell";
-import { Alert, Field, PageHeader } from "@/components/ui";
+import { Alert, Field, PageHeader, useMounted } from "@/components/ui";
 
 export const Route = createFileRoute("/join")({
   loader: () => getPortal(),
@@ -13,6 +13,7 @@ export const Route = createFileRoute("/join")({
 
 function JoinPage() {
   const { people } = Route.useLoaderData();
+  const mounted = useMounted();
   return (
     <div className="grid max-w-2xl gap-6">
       <PageHeader
@@ -20,7 +21,7 @@ function JoinPage() {
         title="Удам холбох"
         lede={`${import.meta.env.VITE_SOCIAL_LOGIN === "false" ? "И-мэйлээр" : "И-мэйл, Google эсвэл X-ээр"} нэвтэрнэ. Аль өвөг, аль айлын хүн болохоо бичнэ. Админ баталсны дараа дотоод мэдээлэл нээгдэнэ. Анхны бүртгэл овгийн админ болно.`}
       />
-      <SignInGate
+      {!mounted ? <div className="skeleton h-40 rounded-xl" /> : <SignInGate
         fallback={
           <Link to="/login" className="btn btn-primary w-fit">
             Нэвтрэх
@@ -28,7 +29,7 @@ function JoinPage() {
         }
       >
         <JoinForm people={people} />
-      </SignInGate>
+      </SignInGate>}
     </div>
   );
 }

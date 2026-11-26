@@ -1,94 +1,147 @@
-import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fullName, norm, years } from "@/lib/clan/format";
-import { layoutTree, linkPath } from "@/lib/clan/tree";
+import { Maximize, Minimize, Minus, Plus } from "lucide-react";
+import { fullName, norm } from "@/lib/clan/format";
+import { CARD_H, CARD_W, layoutTree, linkPath, SPOUSE_GAP } from "@/lib/clan/tree";
 import type { PublicPerson } from "@/lib/clan/types";
+import { Avatar, cn } from "./ui";
 
-export function TreeView({ people, query }: { people: PublicPerson[]; query: string }) {
+const MIN = 0.3;
+const MAX = 1.8;
+
+export function TreeView({
+  people,
+  query = "",
+  selectedId,
+  onSelect,
+  label,
+  meId,
+}: {
+  people: PublicPerson[];
+  query?: string;
+  selectedId: number | null;
+  onSelect: (id: number) => void;
+  /** Second line under the name, e.g. "1950 · Өвөө". */
+  label: (person: PublicPerson) => string;
+  meId?: number | null;
+}) {
+  const [focusId] = useState(selectedId);
   const layout = useMemo(() => layoutTree(people), [people]);
   const byId = useMemo(() => new Map(people.map((person) => [person.id, person])), [people]);
+  const frame = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
-  const [pan, setPan] = useState({ x: 12, y: 12 });
-  const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
-  const suppress = useRef(false);
+  const [pan, setPan] = useState({ x: 16, y: 16 });
+  const [full, setFull] = useState(false);
+  const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean } | null>(null);
   const needle = norm(query.trim());
 
   function fit() {
     const el = viewport.current;
     if (!el) return;
-    const next = Math.min(1, (el.clientWidth - 24) / layout.width, (el.clientHeight - 24) / layout.height);
-    setScale(Number.isFinite(next) && next > 0 ? next : 1);
-    setPan({ x: 12, y: 12 });
+    const next = Math.min(1, (el.clientWidth - 32) / layout.width, (el.clientHeight - 32) / layout.height);
+    const s = Number.isFinite(next) && next > 0 ? Math.max(MIN, next) : 1;
+    setScale(s);
+    setPan({ x: Math.max(16, (el.clientWidth - layout.width * s) / 2), y: 16 });
+  }
+
+  /** Readable zoom, centred on the focus person (selected or you); whole tree if it already fits. */
+  function focus() {
+    const el = viewport.current;
+    if (!el) return;
+    const whole = Math.min(1, (el.clientWidth - 32) / layout.width, (el.clientHeight - 32) / layout.height);
+    if (whole >= 0.7) return fit();
+    const s = 0.8;
+    const target = focusId ?? selectedId ?? meId ?? null;
+    const node = layout.nodes.find((n) => n.personId === target || n.spouseId === target);
+    if (!node) {
+      setScale(s);
+      setPan({ x: (el.clientWidth - layout.width * s) / 2, y: 16 });
+      return;
+    }
+    const offset = node.spouseId === target ? CARD_W + SPOUSE_GAP : 0;
+    const cx = (node.x + offset + CARD_W / 2) * s;
+    const cy = (node.y + CARD_H / 2) * s;
+    setScale(s);
+    setPan({ x: el.clientWidth / 2 - cx, y: el.clientHeight / 2 - cy });
   }
 
   useEffect(() => {
-    fit();
-    // Fit once per layout size.
+    focus();
+    // Refit once per layout size (branch switch) and when entering/leaving fullscreen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout.width, layout.height]);
+  }, [layout.width, layout.height, full, meId]);
 
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const cx = event.clientX - rect.left;
+      const cy = event.clientY - rect.top;
       setScale((current) => {
-        const next = current * (event.deltaY > 0 ? 0.92 : 1.08);
-        return Math.min(1.8, Math.max(0.28, next));
+        const next = Math.min(MAX, Math.max(MIN, current * (event.deltaY > 0 ? 0.92 : 1.08)));
+        // Zoom toward the cursor.
+        setPan((p) => ({ x: cx - ((cx - p.x) * next) / current, y: cy - ((cy - p.y) * next) / current }));
+        return next;
       });
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
-  function matches(id: number) {
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement === frame.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  function zoomBy(factor: number) {
+    const el = viewport.current;
+    const cx = (el?.clientWidth ?? 0) / 2;
+    const cy = (el?.clientHeight ?? 0) / 2;
+    setScale((current) => {
+      const next = Math.min(MAX, Math.max(MIN, current * factor));
+      setPan((p) => ({ x: cx - ((cx - p.x) * next) / current, y: cy - ((cy - p.y) * next) / current }));
+      return next;
+    });
+  }
+
+  function toggleFull() {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void frame.current?.requestFullscreen?.().catch(() => undefined);
+  }
+
+  function hit(id: number) {
     if (!needle) return true;
     const person = byId.get(id);
-    if (!person) return false;
-    const spouse = person.spouseId ? byId.get(person.spouseId) : undefined;
-    const blob = norm(`${fullName(person)} ${spouse ? fullName(spouse) : ""}`);
-    return blob.includes(needle);
+    return person ? norm(fullName(person)).includes(needle) : false;
   }
 
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-secondary" onClick={() => setScale((s) => Math.min(1.8, s * 1.15))}>
-          Томруулах
-        </button>
-        <button type="button" className="btn btn-secondary" onClick={() => setScale((s) => Math.max(0.28, s / 1.15))}>
-          Жижигрүүлэх
-        </button>
-        <button type="button" className="btn btn-secondary" onClick={fit}>
-          Багтаах
-        </button>
-      </div>
+    <div ref={frame} className={cn("relative bg-card", full ? "h-screen w-screen" : "")}>
       <div
         ref={viewport}
-        className="tree-stage relative overflow-hidden rounded-xl border border-line bg-card"
-        aria-label="Ургийн мод. Чирж хөдөлгөнө."
+        className={cn("tree-grid relative touch-none overflow-hidden select-none", full ? "h-full" : "tree-stage")}
+        aria-label="Ургийн мод. Чирж хөдөлгөж, томруулна."
         onPointerDown={(event) => {
           if (event.button !== 0) return;
-          drag.current = { x: event.clientX, y: event.clientY, px: pan.x, py: pan.y };
-          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = { x: event.clientX, y: event.clientY, px: pan.x, py: pan.y, moved: false };
         }}
         onPointerMove={(event) => {
           const start = drag.current;
           if (!start) return;
           const dx = event.clientX - start.x;
           const dy = event.clientY - start.y;
-          if (Math.hypot(dx, dy) > 6) suppress.current = true;
-          setPan({ x: start.px + dx, y: start.py + dy });
+          if (!start.moved && Math.hypot(dx, dy) > 5) {
+            start.moved = true;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }
+          if (start.moved) setPan({ x: start.px + dx, y: start.py + dy });
         }}
         onPointerUp={() => {
-          drag.current = null;
-        }}
-        onClickCapture={(event) => {
-          if (!suppress.current) return;
-          event.preventDefault();
-          event.stopPropagation();
-          suppress.current = false;
+          // Keep `moved` visible to the click handler that fires right after.
+          setTimeout(() => (drag.current = null), 0);
         }}
       >
         <div
@@ -100,49 +153,85 @@ export function TreeView({ people, query }: { people: PublicPerson[]; query: str
             transformOrigin: "0 0",
           }}
         >
-          <svg className="pointer-events-none absolute top-0 left-0 text-muted" width={layout.width} height={layout.height}>
+          <svg className="pointer-events-none absolute top-0 left-0 text-faint" width={layout.width} height={layout.height}>
             {layout.links.map((link) => (
-              <path
-                key={`${link.parentX}-${link.childTop}`}
-                d={linkPath(link)}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
-              />
+              <path key={`${link.parentX}-${link.childTop}`} d={linkPath(link)} fill="none" stroke="currentColor" strokeWidth={1.25} />
             ))}
+            {layout.nodes
+              .filter((node) => node.spouseId != null)
+              .map((node) => (
+                <line
+                  key={`sp-${node.personId}`}
+                  x1={node.x + CARD_W}
+                  x2={node.x + CARD_W + SPOUSE_GAP}
+                  y1={node.y + CARD_H / 2}
+                  y2={node.y + CARD_H / 2}
+                  stroke="currentColor"
+                  strokeWidth={1.25}
+                  strokeDasharray="3 3"
+                />
+              ))}
           </svg>
-          {layout.nodes.map((node) => {
-            const person = byId.get(node.personId);
-            const spouse = node.spouseId ? byId.get(node.spouseId) : undefined;
-            if (!person) return null;
-            const hit = matches(person.id) || (spouse ? matches(spouse.id) : false);
-            return (
-              <div
-                key={person.id}
-                className="absolute flex overflow-hidden rounded-lg border border-line bg-card"
-                style={{ left: node.x, top: node.y, width: node.w, height: node.h, opacity: needle && !hit ? 0.35 : 1 }}
-              >
-                <PersonChip person={person} emphasize={Boolean(needle && hit)} />
-                {spouse ? <PersonChip person={spouse} emphasize={Boolean(needle && matches(spouse.id))} split /> : null}
-              </div>
-            );
+          {layout.nodes.flatMap((node) => {
+            const ids = node.spouseId != null ? [node.personId, node.spouseId] : [node.personId];
+            return ids.map((id, index) => {
+              const person = byId.get(id);
+              if (!person) return null;
+              const selected = selectedId === id;
+              const dim = Boolean(needle) && !hit(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    if (drag.current?.moved) return;
+                    onSelect(id);
+                  }}
+                  aria-pressed={selected}
+                  className={cn(
+                    "absolute flex items-center gap-2.5 rounded-lg border px-2.5 text-left transition-[box-shadow,opacity] hover:shadow-md",
+                    selected ? "border-accent bg-accent-soft shadow-md ring-1 ring-accent" : "border-line bg-card",
+                    needle && !dim ? "ring-2 ring-gold" : "",
+                  )}
+                  style={{
+                    left: node.x + index * (CARD_W + SPOUSE_GAP),
+                    top: node.y,
+                    width: CARD_W,
+                    height: CARD_H,
+                    opacity: dim ? 0.3 : 1,
+                  }}
+                >
+                  <Avatar name={person.givenName} seed={person.id} size={34} className={person.deathDate ? "grayscale" : ""} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13px] font-semibold">
+                      {person.givenName}
+                      {meId === person.id ? <span className="ml-1 font-normal text-accent">(Та)</span> : null}
+                    </span>
+                    <span className="block truncate text-[11px] text-muted tabular-nums">{label(person)}</span>
+                  </span>
+                </button>
+              );
+            });
           })}
         </div>
       </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5">
+        <p className="text-xs text-muted">Гишүүн сонгож түүх, хандах эрхийг үзнэ.</p>
+        <div className="flex items-center gap-1 rounded-md border border-line bg-card p-0.5">
+          <button type="button" className="grid h-7 w-7 place-items-center rounded hover:bg-paper" onClick={() => zoomBy(1 / 1.2)} aria-label="Жижигрүүлэх">
+            <Minus size={14} aria-hidden />
+          </button>
+          <button type="button" className="min-w-12 text-xs tabular-nums hover:underline" onClick={fit} title="Багтаах">
+            {Math.round(scale * 100)}%
+          </button>
+          <button type="button" className="grid h-7 w-7 place-items-center rounded hover:bg-paper" onClick={() => zoomBy(1.2)} aria-label="Томруулах">
+            <Plus size={14} aria-hidden />
+          </button>
+          <button type="button" className="grid h-7 w-7 place-items-center rounded hover:bg-paper" onClick={toggleFull} aria-label={full ? "Бүтэн дэлгэцээс гарах" : "Бүтэн дэлгэц"}>
+            {full ? <Minimize size={14} aria-hidden /> : <Maximize size={14} aria-hidden />}
+          </button>
+        </div>
+      </div>
     </div>
-  );
-}
-
-function PersonChip({ person, emphasize, split }: { person: PublicPerson; emphasize: boolean; split?: boolean }) {
-  return (
-    <Link
-      to="/people/$personId"
-      params={{ personId: String(person.id) }}
-      className={`flex min-w-0 flex-1 flex-col justify-center px-3 py-2 ${split ? "border-l border-line" : ""} ${emphasize ? "bg-paper-2" : ""}`}
-    >
-      <span className="text-sm text-muted tabular-nums">{years(person.birthDate, person.deathDate)}</span>
-      <span className="font-display text-base leading-tight">{fullName(person)}</span>
-      <span className="truncate text-sm text-muted">{person.residence ?? person.birthPlace ?? ""}</span>
-    </Link>
   );
 }

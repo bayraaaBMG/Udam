@@ -13,11 +13,7 @@ import {
   listRequests,
   removeEntry,
   saveEvent,
-  savePhoto,
-  savePost,
-  saveStory,
 } from "@/lib/clan/api";
-import { fileToJpeg } from "@/lib/clan/image";
 import { errorText, fullName, ROLE_LABEL } from "@/lib/clan/format";
 import type { JoinRequest, PrivatePerson } from "@/lib/clan/types";
 
@@ -114,27 +110,25 @@ function AdminBody() {
   }
 
   return (
-    <div className="grid gap-10">
+    <div className="grid max-w-4xl gap-6">
       <PageHeader
         kicker={admin ? "Админ" : "Гишүүн"}
         title={admin ? "Овгийн удирдлага" : "Мэдээлэл нэмэх"}
-        lede="Хүн, холбоос, түүх, зарлал, хуанли, зураг. Утас, хаяг нийтэд харагдахгүй."
+        lede="Хүн, ургийн холбоос, хуанли. Дурсамжийг «Дурсамж нэмэх»-ээс оруулна. Утас, хаяг нийтэд харагдахгүй."
       />
       <Note>Эхлэлийн мод жишээ. Жинхэнэ ургаараа засаарай. Админ архивыг JSON-оор татаж нөөцөлнө.</Note>
       {error ? <Alert>{error}</Alert> : null}
       {message ? <p>{message}</p> : null}
-      <nav className="flex flex-wrap gap-3 text-accent">
+      <nav className="flex flex-wrap gap-4 text-sm font-semibold text-accent">
         {admin ? <a href="#requests">Хүсэлт</a> : null}
         <a href="#people">Хүн</a>
-        <a href="#stories">Түүх</a>
-        <a href="#posts">Мэдээ</a>
         <a href="#events">Хуанли</a>
-        <a href="#photos">Зураг</a>
+        <Link to="/tree" search={{ tab: "access" }}>Хандалт ба залгамжлал</Link>
       </nav>
 
       {admin ? (
-        <section id="requests" className="grid gap-4">
-          <h2 className="font-display text-3xl">Гишүүнчлэл</h2>
+        <section id="requests" className="card grid gap-4 p-5">
+          <h2 className="font-display text-2xl">Гишүүнчлэл</h2>
           <ul className="divide-y divide-line border-y border-line">
             {requests.map((row) => (
               <li key={row.userId} className="grid gap-2 py-4">
@@ -174,9 +168,9 @@ function AdminBody() {
         </section>
       ) : null}
 
-      <section id="people" className="grid gap-4">
+      <section id="people" className="card grid gap-4 p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-3xl">{editId ? "Хүн засах" : "Хүн нэмэх"}</h2>
+          <h2 className="font-display text-2xl">{editId ? "Хүн засах" : "Хүн нэмэх"}</h2>
           {editId ? (
             <button type="button" className="btn btn-ghost" onClick={() => setEditId(null)}>
               Шинэ хүн
@@ -212,15 +206,9 @@ function AdminBody() {
         </ul>
       </section>
 
-      <StoryForm onSaved={() => changed("Түүх нэмэгдлээ.")} />
-      <PostForm onSaved={() => changed("Мэдээ нэмэгдлээ.")} />
       <EventForm people={portal.people} onSaved={() => changed("Үйл явдал нэмэгдлээ.")} />
-      <PhotoForm onSaved={() => changed("Зураг нэмэгдлээ.")} />
 
-      <EntryList title="Түүх" rows={portal.stories.map((item) => ({ id: item.id, label: item.title }))} onDelete={admin ? (id, label) => remove("stories", id, label) : undefined} />
-      <EntryList title="Мэдээ" rows={portal.posts.map((item) => ({ id: item.id, label: item.title }))} onDelete={admin ? (id, label) => remove("posts", id, label) : undefined} />
       <EntryList title="Хуанли" rows={portal.events.map((item) => ({ id: item.id, label: item.title }))} onDelete={admin ? (id, label) => remove("events", id, label) : undefined} />
-      <EntryList title="Зураг" rows={portal.photos.map((item) => ({ id: item.id, label: item.caption }))} onDelete={admin ? (id, label) => remove("photos", id, label) : undefined} />
     </div>
   );
 
@@ -234,78 +222,7 @@ function AdminBody() {
   }
 }
 
-function StoryForm({ onSaved }: { onSaved: () => Promise<void> }) {
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [kind, setKind] = useState("memory");
-  const [era, setEra] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    try {
-      await saveStory({ data: { title, body, kind, era, personId: null } });
-      setTitle("");
-      setBody("");
-      await onSaved();
-    } catch (err) {
-      setError(errorText(err));
-    }
-  }
-  return (
-    <section id="stories" className="grid gap-4">
-      <h2 className="font-display text-3xl">Түүх, дурсамж нэмэх</h2>
-      <form onSubmit={submit} className="grid gap-4">
-        <Field label="Гарчиг"><input className="control" required value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
-        <Field label="Төрөл">
-          <select className="control" value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="origin">Гарал</option>
-            <option value="notable">Алдарт хүн</option>
-            <option value="memory">Дурсамж</option>
-          </select>
-        </Field>
-        <Field label="Үе"><input className="control" value={era} onChange={(e) => setEra(e.target.value)} /></Field>
-        <Field label="Агуулга"><textarea className="control min-h-36" required value={body} onChange={(e) => setBody(e.target.value)} /></Field>
-        {error ? <Alert>{error}</Alert> : null}
-        <button className="btn btn-primary w-fit" type="submit">Нэмэх</button>
-      </form>
-    </section>
-  );
-}
 
-function PostForm({ onSaved }: { onSaved: () => Promise<void> }) {
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [kind, setKind] = useState("announcement");
-  const [error, setError] = useState<string | null>(null);
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    try {
-      await savePost({ data: { title, body, kind } });
-      setTitle("");
-      setBody("");
-      await onSaved();
-    } catch (err) {
-      setError(errorText(err));
-    }
-  }
-  return (
-    <section id="posts" className="grid gap-4">
-      <h2 className="font-display text-3xl">Мэдээ, зарлал нэмэх</h2>
-      <form onSubmit={submit} className="grid gap-4">
-        <Field label="Гарчиг"><input className="control" required value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
-        <Field label="Төрөл">
-          <select className="control" value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="announcement">Зарлал</option>
-            <option value="news">Мэдээ</option>
-          </select>
-        </Field>
-        <Field label="Агуулга"><textarea className="control min-h-32" required value={body} onChange={(e) => setBody(e.target.value)} /></Field>
-        {error ? <Alert>{error}</Alert> : null}
-        <button className="btn btn-primary w-fit" type="submit">Нэмэх</button>
-      </form>
-    </section>
-  );
-}
 
 function EventForm({ people, onSaved }: { people: { id: number; givenName: string; patronymic: string | null }[]; onSaved: () => Promise<void> }) {
   const [title, setTitle] = useState("");
@@ -327,8 +244,8 @@ function EventForm({ people, onSaved }: { people: { id: number; givenName: strin
     }
   }
   return (
-    <section id="events" className="grid gap-4">
-      <h2 className="font-display text-3xl">Хуанлид нэмэх</h2>
+    <section id="events" className="card grid gap-4 p-5">
+      <h2 className="font-display text-2xl">Хуанлид нэмэх</h2>
       <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
         <Field label="Гарчиг"><input className="control" required value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
         <Field label="Огноо"><input className="control" type="date" required value={eventDate} onChange={(e) => setEventDate(e.target.value)} /></Field>
@@ -359,62 +276,6 @@ function EventForm({ people, onSaved }: { people: { id: number; givenName: strin
   );
 }
 
-function PhotoForm({ onSaved }: { onSaved: () => Promise<void> }) {
-  const [album, setAlbum] = useState("Цуглаан");
-  const [caption, setCaption] = useState("");
-  const [year, setYear] = useState("");
-  const [imageData, setImageData] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      await savePhoto({ data: { album, caption, year, imageData } });
-      setCaption("");
-      setImageData("");
-      await onSaved();
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <section id="photos" className="grid gap-4">
-      <h2 className="font-display text-3xl">Зураг нэмэх</h2>
-      <form onSubmit={submit} className="grid gap-4">
-        <Field label="Цомог"><input className="control" required value={album} onChange={(e) => setAlbum(e.target.value)} /></Field>
-        <Field label="Тайлбар"><input className="control" required value={caption} onChange={(e) => setCaption(e.target.value)} /></Field>
-        <Field label="Он"><input className="control" inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value)} placeholder="1998" /></Field>
-        <Field label="Зураг">
-          <input
-            className="control"
-            type="file"
-            accept="image/*"
-            required={!imageData}
-            onChange={async (event) => {
-              const file = event.target.files?.[0];
-              if (!file) return;
-              try {
-                setImageData(await fileToJpeg(file));
-                setError(null);
-              } catch (err) {
-                setError(errorText(err));
-              }
-            }}
-          />
-        </Field>
-        {imageData ? <img src={imageData} alt="" className="frame-photo max-w-sm rounded-lg object-cover" /> : null}
-        {error ? <Alert>{error}</Alert> : null}
-        <button className="btn btn-primary w-fit" type="submit" disabled={busy || !imageData}>
-          {busy ? "Хадгалж байна" : "Зураг хадгалах"}
-        </button>
-      </form>
-    </section>
-  );
-}
 
 function EntryList({
   title,
@@ -427,7 +288,7 @@ function EntryList({
 }) {
   if (!onDelete) return null;
   return (
-    <section className="grid gap-2">
+    <section className="card grid gap-2 p-5">
       <h2 className="font-display text-2xl">{title} устгах</h2>
       <ul className="divide-y divide-line border-y border-line">
         {rows.map((row) => (
